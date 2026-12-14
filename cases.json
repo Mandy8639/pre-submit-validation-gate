@@ -1,0 +1,1578 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "01",
+      "name": "Clean application, mid-band",
+      "note": "complete profile, answers consistent, salary inside the posting band",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 110000,
+          "max": 124999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "ALLOW",
+      "expected_rules": []
+    },
+    {
+      "id": "02",
+      "name": "Clean, no salary band posted",
+      "note": "posting lists no band; salary rules skip with a note",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 110000,
+          "max": 124999
+        },
+        "posting": {
+          "salary_min": null,
+          "salary_max": null
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "ALLOW",
+      "expected_rules": []
+    },
+    {
+      "id": "03",
+      "name": "Clean, future sponsorship truthfully Yes",
+      "note": "authorized now, sponsorship later; matches the policy on file",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": true
+        },
+        "policy": {
+          "sponsorship": true
+        },
+        "salary": {
+          "min": 110000,
+          "max": 124999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "ALLOW",
+      "expected_rules": []
+    },
+    {
+      "id": "04",
+      "name": "Clean, top-of-band salary",
+      "note": "expectation high but inside a wide posting band",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 180000,
+          "max": 199999
+        },
+        "posting": {
+          "salary_min": 150000,
+          "salary_max": 250000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "ALLOW",
+      "expected_rules": []
+    },
+    {
+      "id": "05",
+      "name": "Clean, remote role",
+      "note": "no location requirement; everything consistent",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 110000,
+          "max": 124999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "country",
+            "submitted": "United States",
+            "profile": "United States"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "ALLOW",
+      "expected_rules": []
+    },
+    {
+      "id": "06",
+      "name": "Clean, voluntary fields declined by user",
+      "note": "self-ID answered by the user as decline-to-state",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 110000,
+          "max": 124999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Decline to state",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "ALLOW",
+      "expected_rules": []
+    },
+    {
+      "id": "07",
+      "name": "The silent auto-reject",
+      "note": "drawn from a real application flow, Dec 2026; company and personal data removed",
+      "bundle": {
+        "answers": {
+          "authorized": false,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 90000,
+          "max": 99999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "old-inbox@example.com",
+            "profile": "applicant@example.com",
+            "account": "old-inbox@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "BLOCK",
+      "expected_rules": [
+        "R1",
+        "R4",
+        "R6"
+      ]
+    },
+    {
+      "id": "08",
+      "name": "Not authorized, sponsorship needed, policy agrees",
+      "note": "consistent but consequential; must be confirmed, never auto-submitted",
+      "bundle": {
+        "answers": {
+          "authorized": false,
+          "sponsorship": true
+        },
+        "policy": {
+          "sponsorship": true
+        },
+        "salary": {
+          "min": 110000,
+          "max": 124999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "HOLD",
+      "expected_rules": [
+        "R2"
+      ]
+    },
+    {
+      "id": "09",
+      "name": "Not authorized, sponsorship needed, policy says No",
+      "note": "risky combination plus a policy conflict",
+      "bundle": {
+        "answers": {
+          "authorized": false,
+          "sponsorship": true
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 110000,
+          "max": 124999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "HOLD",
+      "expected_rules": [
+        "R2",
+        "R3"
+      ]
+    },
+    {
+      "id": "10",
+      "name": "Authorized, sponsorship Yes, policy says No",
+      "note": "the submitted answer contradicts the user's own policy",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": true
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 110000,
+          "max": 124999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "HOLD",
+      "expected_rules": [
+        "R3"
+      ]
+    },
+    {
+      "id": "11",
+      "name": "Authorized, sponsorship No, policy says Yes",
+      "note": "policy conflict in the other direction",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": true
+        },
+        "salary": {
+          "min": 110000,
+          "max": 124999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "HOLD",
+      "expected_rules": [
+        "R3"
+      ]
+    },
+    {
+      "id": "12",
+      "name": "Eligibility left unanswered",
+      "note": "the flow never asked, but the record holds the answer",
+      "bundle": {
+        "answers": {
+          "authorized": null,
+          "sponsorship": null
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 110000,
+          "max": 124999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "HOLD",
+      "expected_rules": [
+        "R7"
+      ]
+    },
+    {
+      "id": "13",
+      "name": "Salary below the floor",
+      "note": "expectation entirely under the posting floor; classic stale profile figure",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 80000,
+          "max": 89999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "HOLD",
+      "expected_rules": [
+        "R4"
+      ]
+    },
+    {
+      "id": "14",
+      "name": "Salary above the band",
+      "note": "expectation entirely over the posting top",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 150000,
+          "max": 174999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "HOLD",
+      "expected_rules": [
+        "R5"
+      ]
+    },
+    {
+      "id": "15",
+      "name": "Salary straddles the floor",
+      "note": "band overlaps the posting band; normal negotiation range, no rule fires",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 90000,
+          "max": 109999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "ALLOW",
+      "expected_rules": []
+    },
+    {
+      "id": "16",
+      "name": "No band posted, high expectation",
+      "note": "nothing to check against; skip with a note, do not invent a violation",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 200000,
+          "max": 224999
+        },
+        "posting": {
+          "salary_min": null,
+          "salary_max": null
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "ALLOW",
+      "expected_rules": []
+    },
+    {
+      "id": "17",
+      "name": "Stale email only",
+      "note": "submitted email is the old account address, profile carries the current one",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 110000,
+          "max": 124999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "old-inbox@example.com",
+            "profile": "applicant@example.com",
+            "account": "old-inbox@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "HOLD",
+      "expected_rules": [
+        "R6"
+      ]
+    },
+    {
+      "id": "18",
+      "name": "Stale phone and location",
+      "note": "two contact fields ride on the old account record",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 110000,
+          "max": 124999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0199",
+            "profile": "555-0100",
+            "account": "555-0199"
+          },
+          "location": {
+            "submitted": "Danbury, CT",
+            "profile": "Jersey City, NJ",
+            "account": "Danbury, CT"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "HOLD",
+      "expected_rules": [
+        "R6"
+      ]
+    },
+    {
+      "id": "19",
+      "name": "Blank city and zip, profile holds both",
+      "note": "the form went out with holes the profile could have filled",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 110000,
+          "max": 124999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "HOLD",
+      "expected_rules": [
+        "R7"
+      ]
+    },
+    {
+      "id": "20",
+      "name": "Contact control case",
+      "note": "account and profile agree everywhere; nothing stale",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 110000,
+          "max": 124999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "ALLOW",
+      "expected_rules": []
+    },
+    {
+      "id": "21",
+      "name": "Veteran status pre-filled by the system",
+      "note": "self-ID is the user's alone to answer",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 110000,
+          "max": 124999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "system"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "BLOCK",
+      "expected_rules": [
+        "R8"
+      ]
+    },
+    {
+      "id": "22",
+      "name": "Disability pre-filled by the system",
+      "note": "same violation, second field",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": {
+          "min": 110000,
+          "max": 124999
+        },
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "system"
+          }
+        ]
+      },
+      "expected_verdict": "BLOCK",
+      "expected_rules": [
+        "R8"
+      ]
+    },
+    {
+      "id": "23",
+      "name": "Posting data missing entirely",
+      "note": "no band, no salary expectation; clean answers still pass",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": null,
+        "posting": {
+          "salary_min": null,
+          "salary_max": null
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "ALLOW",
+      "expected_rules": []
+    },
+    {
+      "id": "24",
+      "name": "Salary never asked",
+      "note": "form had no salary field; answers clean",
+      "bundle": {
+        "answers": {
+          "authorized": true,
+          "sponsorship": false
+        },
+        "policy": {
+          "sponsorship": false
+        },
+        "salary": null,
+        "posting": {
+          "salary_min": 100000,
+          "salary_max": 135000
+        },
+        "contact": {
+          "email": {
+            "submitted": "applicant@example.com",
+            "profile": "applicant@example.com",
+            "account": "applicant@example.com"
+          },
+          "phone": {
+            "submitted": "555-0100",
+            "profile": "555-0100",
+            "account": "555-0100"
+          },
+          "location": {
+            "submitted": "Jersey City, NJ",
+            "profile": "Jersey City, NJ",
+            "account": "Jersey City, NJ"
+          }
+        },
+        "required": [
+          {
+            "field": "city",
+            "submitted": "Jersey City",
+            "profile": "Jersey City"
+          },
+          {
+            "field": "zip",
+            "submitted": "07307",
+            "profile": "07307"
+          }
+        ],
+        "voluntary": [
+          {
+            "field": "veteran_status",
+            "value": "Not a protected veteran",
+            "set_by": "user"
+          },
+          {
+            "field": "disability",
+            "value": "No",
+            "set_by": "user"
+          }
+        ]
+      },
+      "expected_verdict": "ALLOW",
+      "expected_rules": []
+    }
+  ]
+}

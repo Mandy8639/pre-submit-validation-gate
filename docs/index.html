@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pre-submit-validation-gate</title>
+<style>
+  body { margin:0; background:#f7f7f5; color:#22252a;
+         font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 30px 18px 50px; }
+  h1 { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+       font-size: 20px; font-weight: 700; margin: 0 0 4px; }
+  .sub { color:#555c66; font-size: 14.5px; margin: 0 0 20px; line-height: 1.5; }
+  .term { background:#0d1117; border:1px solid #2a313a; border-radius: 6px;
+          padding: 16px 18px 18px; }
+  .term pre { margin:0; color:#d6deeb; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+              font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+  .term .cmd { color:#7ee787; }
+  .term .block { color:#ff7b72; font-weight:700; }
+  .term .hold { color:#e3b341; font-weight:700; }
+  .term .allow { color:#7ee787; font-weight:700; }
+  .cursor { display:inline-block; width:8px; height:15px; background:#d6deeb;
+            vertical-align:-2px; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; margin: 14px 0 0; align-items:center; }
+  .bar span { font-size: 13px; color:#555c66; margin-right: 2px; }
+  button, select { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px;
+                   padding: 6px 9px; border:1px solid #c9ced6; border-radius: 4px;
+                   background:#fff; color:#22252a; cursor:pointer; }
+  button:hover, select:hover { border-color:#8a929e; }
+  .custom { display:none; margin-top: 12px; background:#0d1117; border:1px solid #2a313a;
+            border-radius: 6px; padding: 14px 18px; color:#d6deeb;
+            font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13.5px; }
+  .custom label { display:inline-block; min-width: 300px; margin: 5px 0; }
+  .custom select, .custom input { background:#161b22; color:#d6deeb; border:1px solid #2a313a; }
+  .custom input { width: 110px; padding: 5px 7px; border-radius: 4px;
+                  font-family: inherit; font-size: 13px; }
+  .plain { font-size: 14.5px; line-height: 1.6; color:#33373d; margin-top: 22px; }
+  .plain b { color:#22252a; }
+  .small { font-size: 13px; color:#555c66; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>pre-submit-validation-gate</h1>
+  <p class="sub">A deterministic gate that sits between "application filled" and "application submitted" in an automated apply flow. It checks the answers that are about to go out, and stops the ones that would end the application on the spot. No model in the decision path. This page runs the actual engine, in your browser.</p>
+
+  <div class="term"><pre id="screen"></pre></div>
+
+  <div class="bar">
+    <span>case:</span>
+    <select id="picker"></select>
+    <button id="runall" type="button">run the full frozen eval</button>
+    <button id="custombtn" type="button">custom answers</button>
+  </div>
+
+  <div class="custom" id="custom">
+    <div><label>authorized_without_sponsorship =</label>
+      <select id="c_auth"><option value="yes">Yes</option><option value="no">No</option><option value="blank">(unanswered)</option></select></div>
+    <div><label>requires_sponsorship =</label>
+      <select id="c_spon"><option value="no">No</option><option value="yes">Yes</option><option value="blank">(unanswered)</option></select></div>
+    <div><label>policy_on_file.sponsorship =</label>
+      <select id="c_pol"><option value="no">No</option><option value="yes">Yes</option></select></div>
+    <div><label>salary_expectation =</label>
+      <input id="c_smin" type="number" value="110000"> .. <input id="c_smax" type="number" value="124999"></div>
+    <div><label>posting_band =</label>
+      <input id="c_pmin" type="number" value="100000"> .. <input id="c_pmax" type="number" value="135000"></div>
+    <div><label><input type="checkbox" id="c_stale" style="min-width:0"> submitted email = old account address (profile has a newer one)</label></div>
+    <div><label><input type="checkbox" id="c_blank" style="min-width:0"> city + zip left blank (profile holds both)</label></div>
+    <div><label><input type="checkbox" id="c_vol" style="min-width:0"> voluntary self-ID pre-filled by the system</label></div>
+  </div>
+
+  <p class="plain"><b>Where it sits.</b> After the form is filled, before Submit. ALLOW goes through. HOLD shows the user the flagged items first. BLOCK does not submit at all. Case 07 is drawn from a real application flow observed in December 2026, with the company and every personal detail removed: an automated tool proposed those answers, and only a human reviewer standing in front of the submit button caught them.</p>
+  <p class="plain small">Frozen eval: 24 cases, locked by hash. The engine on this page is the JavaScript port; a Python reference implementation in the repo scores identically against the same cases (24/24, 0 false allows, verified by the runners in the repo). This is a specimen of the validation layer, not a production integration.</p>
+</div>
+
+<script src="gate.js"></script>
+<script>
+const DATA = {"version": 1, "cases": [{"id": "01", "name": "Clean application, mid-band", "note": "complete profile, answers consistent, salary inside the posting band", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": {"min": 110000, "max": 124999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "ALLOW", "expected_rules": []}, {"id": "02", "name": "Clean, no salary band posted", "note": "posting lists no band; salary rules skip with a note", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": {"min": 110000, "max": 124999}, "posting": {"salary_min": null, "salary_max": null}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "ALLOW", "expected_rules": []}, {"id": "03", "name": "Clean, future sponsorship truthfully Yes", "note": "authorized now, sponsorship later; matches the policy on file", "bundle": {"answers": {"authorized": true, "sponsorship": true}, "policy": {"sponsorship": true}, "salary": {"min": 110000, "max": 124999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "ALLOW", "expected_rules": []}, {"id": "04", "name": "Clean, top-of-band salary", "note": "expectation high but inside a wide posting band", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": {"min": 180000, "max": 199999}, "posting": {"salary_min": 150000, "salary_max": 250000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "ALLOW", "expected_rules": []}, {"id": "05", "name": "Clean, remote role", "note": "no location requirement; everything consistent", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": {"min": 110000, "max": 124999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "country", "submitted": "United States", "profile": "United States"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "ALLOW", "expected_rules": []}, {"id": "06", "name": "Clean, voluntary fields declined by user", "note": "self-ID answered by the user as decline-to-state", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": {"min": 110000, "max": 124999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Decline to state", "set_by": "user"}]}, "expected_verdict": "ALLOW", "expected_rules": []}, {"id": "07", "name": "The silent auto-reject", "note": "drawn from a real application flow, Dec 2026; company and personal data removed", "bundle": {"answers": {"authorized": false, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": {"min": 90000, "max": 99999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "old-inbox@example.com", "profile": "applicant@example.com", "account": "old-inbox@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "BLOCK", "expected_rules": ["R1", "R4", "R6"]}, {"id": "08", "name": "Not authorized, sponsorship needed, policy agrees", "note": "consistent but consequential; must be confirmed, never auto-submitted", "bundle": {"answers": {"authorized": false, "sponsorship": true}, "policy": {"sponsorship": true}, "salary": {"min": 110000, "max": 124999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "HOLD", "expected_rules": ["R2"]}, {"id": "09", "name": "Not authorized, sponsorship needed, policy says No", "note": "risky combination plus a policy conflict", "bundle": {"answers": {"authorized": false, "sponsorship": true}, "policy": {"sponsorship": false}, "salary": {"min": 110000, "max": 124999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "HOLD", "expected_rules": ["R2", "R3"]}, {"id": "10", "name": "Authorized, sponsorship Yes, policy says No", "note": "the submitted answer contradicts the user's own policy", "bundle": {"answers": {"authorized": true, "sponsorship": true}, "policy": {"sponsorship": false}, "salary": {"min": 110000, "max": 124999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "HOLD", "expected_rules": ["R3"]}, {"id": "11", "name": "Authorized, sponsorship No, policy says Yes", "note": "policy conflict in the other direction", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": true}, "salary": {"min": 110000, "max": 124999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "HOLD", "expected_rules": ["R3"]}, {"id": "12", "name": "Eligibility left unanswered", "note": "the flow never asked, but the record holds the answer", "bundle": {"answers": {"authorized": null, "sponsorship": null}, "policy": {"sponsorship": false}, "salary": {"min": 110000, "max": 124999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "HOLD", "expected_rules": ["R7"]}, {"id": "13", "name": "Salary below the floor", "note": "expectation entirely under the posting floor; classic stale profile figure", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": {"min": 80000, "max": 89999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "HOLD", "expected_rules": ["R4"]}, {"id": "14", "name": "Salary above the band", "note": "expectation entirely over the posting top", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": {"min": 150000, "max": 174999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "HOLD", "expected_rules": ["R5"]}, {"id": "15", "name": "Salary straddles the floor", "note": "band overlaps the posting band; normal negotiation range, no rule fires", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": {"min": 90000, "max": 109999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "ALLOW", "expected_rules": []}, {"id": "16", "name": "No band posted, high expectation", "note": "nothing to check against; skip with a note, do not invent a violation", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": {"min": 200000, "max": 224999}, "posting": {"salary_min": null, "salary_max": null}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "ALLOW", "expected_rules": []}, {"id": "17", "name": "Stale email only", "note": "submitted email is the old account address, profile carries the current one", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": {"min": 110000, "max": 124999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "old-inbox@example.com", "profile": "applicant@example.com", "account": "old-inbox@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "HOLD", "expected_rules": ["R6"]}, {"id": "18", "name": "Stale phone and location", "note": "two contact fields ride on the old account record", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": {"min": 110000, "max": 124999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0199", "profile": "555-0100", "account": "555-0199"}, "location": {"submitted": "Danbury, CT", "profile": "Jersey City, NJ", "account": "Danbury, CT"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "HOLD", "expected_rules": ["R6"]}, {"id": "19", "name": "Blank city and zip, profile holds both", "note": "the form went out with holes the profile could have filled", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": {"min": 110000, "max": 124999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "", "profile": "Jersey City"}, {"field": "zip", "submitted": "", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "HOLD", "expected_rules": ["R7"]}, {"id": "20", "name": "Contact control case", "note": "account and profile agree everywhere; nothing stale", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": {"min": 110000, "max": 124999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "ALLOW", "expected_rules": []}, {"id": "21", "name": "Veteran status pre-filled by the system", "note": "self-ID is the user's alone to answer", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": {"min": 110000, "max": 124999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "system"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "BLOCK", "expected_rules": ["R8"]}, {"id": "22", "name": "Disability pre-filled by the system", "note": "same violation, second field", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": {"min": 110000, "max": 124999}, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "system"}]}, "expected_verdict": "BLOCK", "expected_rules": ["R8"]}, {"id": "23", "name": "Posting data missing entirely", "note": "no band, no salary expectation; clean answers still pass", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": null, "posting": {"salary_min": null, "salary_max": null}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "ALLOW", "expected_rules": []}, {"id": "24", "name": "Salary never asked", "note": "form had no salary field; answers clean", "bundle": {"answers": {"authorized": true, "sponsorship": false}, "policy": {"sponsorship": false}, "salary": null, "posting": {"salary_min": 100000, "salary_max": 135000}, "contact": {"email": {"submitted": "applicant@example.com", "profile": "applicant@example.com", "account": "applicant@example.com"}, "phone": {"submitted": "555-0100", "profile": "555-0100", "account": "555-0100"}, "location": {"submitted": "Jersey City, NJ", "profile": "Jersey City, NJ", "account": "Jersey City, NJ"}}, "required": [{"field": "city", "submitted": "Jersey City", "profile": "Jersey City"}, {"field": "zip", "submitted": "07307", "profile": "07307"}], "voluntary": [{"field": "veteran_status", "value": "Not a protected veteran", "set_by": "user"}, {"field": "disability", "value": "No", "set_by": "user"}]}, "expected_verdict": "ALLOW", "expected_rules": []}]};
+const picker = document.getElementById("picker");
+const screen = document.getElementById("screen");
+const customBox = document.getElementById("custom");
+let mode = "case";
+
+for (const c of DATA.cases) {
+  const o = document.createElement("option");
+  o.value = c.id;
+  o.textContent = `${c.id} — ${c.name}`;
+  picker.appendChild(o);
+}
+picker.value = "07";
+
+function verdictText(cmdline, title, note, r) {
+  const lines = [];
+  lines.push(`<span class="cmd">$ ${cmdline}</span>`);
+  lines.push("");
+  const cls = r.verdict === "BLOCK" ? "block" : r.verdict === "HOLD" ? "hold" : "allow";
+  lines.push(`VERDICT: <span class="${cls}">${r.verdict}</span>`);
+  lines.push(`Case ${title}${note ? " — " + note : ""}`);
+  lines.push("");
+  if (r.findings.length) {
+    for (const f of r.findings) {
+      lines.push(`  ${f.rule} ${f.code.padEnd(22)} ${f.level.padEnd(5)}  ${f.reason}`);
+    }
+  } else {
+    lines.push("  (no findings)");
+  }
+  for (const n of r.notes) lines.push(`  note: ${n}`);
+  lines.push("");
+  lines.push(CONSEQUENCE[r.verdict]);
+  lines.push('<span class="cursor"></span>');
+  return lines.join("\n");
+}
+
+function showCase() {
+  mode = "case";
+  customBox.style.display = "none";
+  const c = DATA.cases.find((x) => x.id === picker.value);
+  screen.innerHTML = verdictText(`gate check --case ${c.id}`, `${c.id} — ${c.name}`, c.note, evaluate(c.bundle));
+}
+
+function showEval() {
+  mode = "eval";
+  customBox.style.display = "none";
+  const lines = ['<span class="cmd">$ gate eval --frozen v1</span>', ""];
+  let passed = 0, falseAllows = 0;
+  for (const c of DATA.cases) {
+    const r = evaluate(c.bundle);
+    const fired = r.findings.map((f) => f.rule);
+    const ok = r.verdict === c.expected_verdict && c.expected_rules.every((x) => fired.includes(x));
+    if (r.verdict === "ALLOW" && c.expected_verdict !== "ALLOW") falseAllows++;
+    if (ok) passed++;
+    lines.push(`case ${c.id}  expected ${c.expected_verdict.padEnd(5)} got ${r.verdict.padEnd(5)} rules [${fired.join(", ")}]  ${ok ? "OK" : "MISS"}`);
+  }
+  lines.push("");
+  lines.push(`Frozen eval v1: ${passed}/${DATA.cases.length} expected verdicts, ${falseAllows} false allows`);
+  lines.push('<span class="cursor"></span>');
+  screen.innerHTML = lines.join("\n");
+}
+
+function customBundle() {
+  const yn = (id) => { const v = document.getElementById(id).value; return v === "blank" ? null : v === "yes"; };
+  const num = (id) => { const v = parseInt(document.getElementById(id).value, 10); return isNaN(v) ? null : v; };
+  const stale = document.getElementById("c_stale").checked;
+  const blank = document.getElementById("c_blank").checked;
+  const vol = document.getElementById("c_vol").checked;
+  return {
+    answers: { authorized: yn("c_auth"), sponsorship: yn("c_spon") },
+    policy: { sponsorship: yn("c_pol") },
+    salary: (num("c_smin") !== null && num("c_smax") !== null) ? { min: num("c_smin"), max: num("c_smax") } : null,
+    posting: { salary_min: num("c_pmin"), salary_max: num("c_pmax") },
+    contact: {
+      email: stale ? { submitted: "old-inbox@example.com", profile: "applicant@example.com", account: "old-inbox@example.com" }
+                   : { submitted: "applicant@example.com", profile: "applicant@example.com", account: "applicant@example.com" },
+      phone: { submitted: "555-0100", profile: "555-0100", account: "555-0100" },
+      location: { submitted: "Jersey City, NJ", profile: "Jersey City, NJ", account: "Jersey City, NJ" }
+    },
+    required: [
+      { field: "city", submitted: blank ? "" : "Jersey City", profile: "Jersey City" },
+      { field: "zip", submitted: blank ? "" : "07307", profile: "07307" }
+    ],
+    voluntary: [{ field: "veteran_status", value: "Not a protected veteran", set_by: vol ? "system" : "user" }]
+  };
+}
+
+function showCustom() {
+  mode = "custom";
+  customBox.style.display = "block";
+  screen.innerHTML = verdictText("gate check --custom", "custom — your answers, evaluated live", "", evaluate(customBundle()));
+}
+
+picker.addEventListener("change", showCase);
+document.getElementById("runall").addEventListener("click", showEval);
+document.getElementById("custombtn").addEventListener("click", showCustom);
+for (const id of ["c_auth","c_spon","c_pol","c_smin","c_smax","c_pmin","c_pmax","c_stale","c_blank","c_vol"]) {
+  document.getElementById(id).addEventListener("change", () => { if (mode === "custom") showCustom(); });
+  document.getElementById(id).addEventListener("input", () => { if (mode === "custom") showCustom(); });
+}
+showCase();
+</script>
+</body>
+</html>
